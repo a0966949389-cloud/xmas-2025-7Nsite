@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>寫給我 / 你的聖誕話語 — 留言牆</title>
+  <style>
+    :root{
+      --bg:#F7EDE2; /* 奶油米白 */
+      --mint:#DFF4EA; /* 薄荷 */
+      --pink:#F7DDE2; /* 淺粉 */
+      --ice:#E3EDFF; /* 冰藍 */
+      --wood:#E6D4C0; /* 暖棕 */
+      --text:#3F4A4A;
+    }
+    html,body{height:100%;margin:0;font-family: "Noto Sans TC", system-ui, -apple-system, "Segoe UI", Roboto; background:var(--bg); color:var(--text)}
+    .wrap{max-width:880px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 18px;color:#6a6a6a}
+
+    /* form */
+    .card{background:rgba(255,255,255,0.6);backdrop-filter:blur(4px);padding:16px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    label{display:block;font-size:13px;margin:8px 0 6px}
+    input[type=text],input[type=password],textarea{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(0,0,0,0.06);font-size:14px}
+    textarea{min-height:100px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .row > *{flex:1}
+    .btn{display:inline-block;padding:10px 14px;border-radius:12px;border:none;background:var(--wood);color:white;font-weight:600;cursor:pointer}
+    .muted{font-size:13px;color:#6b6b6b}
+
+    /* 氣泡彈幕樣式列表 */
+    .bubbles{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+    .bubble{padding:8px 12px;border-radius:20px;font-weight:500;box-shadow:0 4px 8px rgba(0,0,0,0.03);opacity:0.95}
+    .bubble.mint{background:var(--mint);color:#345b4f;border:2px solid #ffffff}
+    .bubble.ice{background:var(--ice);color:#33415b}
+    .bubble.pink{background:var(--pink);color:#5a4444}
+    .bubble.wood{background:var(--wood);color:#fff}
+
+    /* 留言列表 */
+    .list{margin-top:22px;display:grid;gap:12px}
+    .item{background:rgba(255,255,255,0.7);padding:10px;border-radius:12px}
+    .meta{font-size:13px;color:#666;margin-bottom:6px}
+
+    footer{margin-top:22px;font-size:13px;color:#666}
+
+    .qr-wrap{display:flex;gap:12px;align-items:center;margin-top:10px}
+    .qr{width:120px;height:120px;background:white;border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:center}
+
+    @media (max-width:520px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 24 24'><rect rx='6' fill='%23F7DDE2' width='24' height='24'/><path d='M12 5l1.5 4.5L18 11l-4.5 1.5L12 17l-1.5-4.5L6 11l4.5-1.5z' fill='%23C96D6D'/></svg>" alt="logo" style="width:56px;height:56px;border-radius:12px"/>
+      <div>
+        <h1>寫給我 / 你的聖誕話語 — 留言牆</h1>
+        <p class="lead">輸入暱稱、留言（需 50 字以上） — 無須註冊。請輸入我給的密碼才可以留言。前 30 名留言者可獲折價券。</p>
+      </div>
+    </header>
+
+    <section class="card" aria-label="留言表單">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <strong>網站名稱：</strong>
+        <div class="bubbles">
+          <div class="bubble mint">寫給我</div>
+          <div class="bubble ice">你的聖誕話語</div>
+        </div>
+      </div>
+
+      <form id="commentForm" style="margin-top:12px">
+        <label>暱稱（顯示用）</label>
+        <input id="nick" type="text" placeholder="輸入暱稱（例：小明／匿名）" required />
+
+        <label>密碼（僅持有我給密碼的人可留言）</label>
+        <input id="pw" type="password" placeholder="請輸入留言密碼" required />
+
+        <label>你的話（50 字以上）</label>
+        <textarea id="msg" placeholder="寫下你想對我們說的聖誕話語...（至少 50 字）" required></textarea>
+
+        <div style="display:flex;gap:10px;align-items:center;margin-top:10px">
+          <button class="btn" type="submit">送出留言</button>
+          <div class="muted">留言成功後可獲折價券（僅前 30 名）</div>
+        </div>
+      </form>
+
+      <div class="qr-wrap">
+        <div>
+          <div class="muted">本頁 QR（可分享或列印）</div>
+          <div id="qrcode" class="qr"></div>
+        </div>
+        <div>
+          <div class="muted">預覽網址（將自動使用目前網頁位址）：</div>
+          <div id="pageUrl" class="muted" style="word-break:break-all"></div>
+          <button id="downloadQr" class="btn" style="margin-top:8px">下載 QR 圖檔</button>
+        </div>
+      </div>
+
+    </section>
+
+    <section style="margin-top:18px">
+      <h3 style="margin:0 0 8px 0">留言板（公開顯示，暱稱 + 內容）</h3>
+      <div id="list" class="list"></div>
+    </section>
+
+    <footer>
+      <div class="muted">注意：請勿張貼個資或敏感資訊。折價券僅限前 30 名留言者領取。你也可以把這個 HTML 檔上傳到你的主機或 GitHub Pages 以公開使用。</div>
+    </footer>
+  </div>
+
+  <!-- QRCode lib （使用 CDN） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    (function(){
+      // --- 設定項（上線前請修改 OWNER_PASSWORD） ---
+      const OWNER_PASSWORD = '聖誕2025'; // <- 請改成你要給訪客的密碼（只給想留言的人）
+      const MAX_COUPONS = 30;
+      const STORAGE_KEY = 'xmas_guestbook_v1';
+
+      // --- DOM ---
+      const form = document.getElementById('commentForm');
+      const nickI = document.getElementById('nick');
+      const pwI = document.getElementById('pw');
+      const msgI = document.getElementById('msg');
+      const listEl = document.getElementById('list');
+      const pageUrl = document.getElementById('pageUrl');
+      const qrcodeWrap = document.getElementById('qrcode');
+      const downloadQr = document.getElementById('downloadQr');
+
+      // --- 初始化 QR & 頁面網址 ---
+      function initQr(){
+        pageUrl.textContent = location.href;
+        // 清空
+        qrcodeWrap.innerHTML = '';
+        const q = new QRCode(qrcodeWrap, {text: location.href, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M});
+      }
+
+      // --- 讀/寫 LocalStorage ---
+      function readStore(){
+        try{ const j = localStorage.getItem(STORAGE_KEY); return j? JSON.parse(j): {comments:[], coupons: []}; }catch(e){ return {comments:[], coupons: []}; }
+      }
+      function writeStore(obj){ localStorage.setItem(STORAGE_KEY, JSON.stringify(obj)); }
+
+      // --- 建立 coupon code ---
+      function genCoupon(){
+        const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let s = 'XMAS-';
+        for(let i=0;i<6;i++) s += a.charAt(Math.floor(Math.random()*a.length));
+        return s;
+      }
+
+      // --- 顯示留言列表 ---
+      function render(){
+        const st = readStore();
+        listEl.innerHTML = '';
+        // newest first
+        const arr = st.comments.slice().reverse();
+        if(arr.length===0){ listEl.innerHTML = '<div class="muted">還沒有留言，成為第一位吧！</div>'; return; }
+        arr.forEach(c=>{
+          const it = document.createElement('div'); it.className='item';
+          const meta = document.createElement('div'); meta.className='meta'; meta.textContent = `${c.nick} · ${new Date(c.t).toLocaleString()}`;
+          const body = document.createElement('div'); body.textContent = c.msg;
+          it.appendChild(meta); it.appendChild(body);
+          listEl.appendChild(it);
+        });
+      }
+
+      // --- 表單送出 ---
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const nick = nickI.value.trim();
+        const pw = pwI.value;
+        const msg = msgI.value.trim();
+        if(!nick){ alert('請輸入暱稱。'); return; }
+        if(pw !== OWNER_PASSWORD){ alert('密碼錯誤：此處僅限持有我提供密碼的人留言。'); return; }
+        if(msg.length < 50){ alert('留言字數需至少 50 字。'); return; }
+
+        const st = readStore();
+
+        // 儲存留言
+        const comment = {nick: nick, msg: msg, t: Date.now(), id: 'c'+(st.comments.length+1)};
+        st.comments.push(comment);
+
+        // 給予折價券：僅前 MAX_COUPONS 名（以已有 coupons 的數量為依據）
+        let coupon = null;
+        if(st.coupons.length < MAX_COUPONS){
+          coupon = genCoupon();
+          st.coupons.push({code: coupon, commentId: comment.id, t: Date.now()});
+        }
+
+        writeStore(st);
+        render();
+
+        // 顯示成功訊息
+        if(coupon){
+          // 使用簡單對話框給予折價券並提供下載 QR 功能（coupon 可與訂單系統比對）
+          alert('留言成功！恭喜你成為前 '+MAX_COUPONS+' 名之一，折價券代碼：' + coupon + '\n請妥善保存此代碼（或螢幕擷取）。');
+        } else {
+          alert('留言成功，但折價券數量已領完，仍感謝你的留言！');
+        }
+
+        // 清空表單（但保留暱稱）
+        pwI.value='';
+        msgI.value='';
+      });
+
+      // --- QR 下載 ---
+      downloadQr.addEventListener('click', function(){
+        // QRCode.js 在元素下會放一個 img 或 canvas
+        const img = qrcodeWrap.querySelector('img');
+        const canvas = qrcodeWrap.querySelector('canvas');
+        let dataUrl = null;
+        if(img) dataUrl = img.src; else if(canvas) dataUrl = canvas.toDataURL('image/png');
+        if(!dataUrl){ alert('無法取得 QR 圖片。請在已部署的網頁上再試一次。'); return; }
+        const a = document.createElement('a'); a.href = dataUrl; a.download = 'guestbook-qrcode.png'; document.body.appendChild(a); a.click(); a.remove();
+      });
+
+      // --- 初始化 ---
+      initQr(); render();
+
+      // 友善提示：如果你要紙本傳單上的 QR 指向固定網址，可以修改上傳後的 location 或把 location.href 換成你的公開網址
+    })();
+  </script>
+</body>
+</html>
